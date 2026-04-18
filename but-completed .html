@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Arabic Letter Game</title>
+
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    direction: rtl;
+    margin: 0;
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.app {
+    background: #fff;
+    padding: 25px;
+    border-radius: 20px;
+    width: 550px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.current {
+    font-size: 60px;
+    text-align: center;
+    background: #f1f5f9;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:disabled {
+    background: #94a3b8;
+}
+
+.timer {
+    text-align: center;
+    font-size: 18px;
+    margin: 10px 0;
+    color: #ef4444;
+}
+
+.inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+input {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+.result {
+    margin-top: 10px;
+    text-align: center;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>🎮 لعبة الحروف</h1>
+
+    <div class="current" id="letter">-</div>
+
+    <button id="startBtn">ابدأ الجولة</button>
+
+    <div class="timer" id="timer"></div>
+
+    <div class="inputs">
+        <input id="boy" placeholder="اسم ولد">
+        <input id="girl" placeholder="اسم بنت">
+        <input id="plant" placeholder="نبات">
+        <input id="object" placeholder="شيء غير حي">
+        <input id="country" placeholder="دولة">
+    </div>
+
+    <button id="submitBtn" disabled>تحقق</button>
+    <button id="resetBtn">إعادة</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+const letters = [
+"ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش",
+"ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"
+];
+
+let currentLetter = "";
+let timeLeft = 30;
+let timerInterval;
+
+const letterEl = document.getElementById("letter");
+const timerEl = document.getElementById("timer");
+const startBtn = document.getElementById("startBtn");
+const submitBtn = document.getElementById("submitBtn");
+const resultEl = document.getElementById("result");
+
+startBtn.onclick = () => {
+    currentLetter = letters[Math.floor(Math.random() * letters.length)];
+    letterEl.textContent = currentLetter;
+
+    timeLeft = 30;
+    submitBtn.disabled = false;
+    resultEl.textContent = "";
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timerEl.textContent = "⏱ الوقت: " + timeLeft;
+        timeLeft--;
+
+        if (timeLeft < 0) {
+            clearInterval(timerInterval);
+            submitBtn.disabled = true;
+            resultEl.textContent = "انتهى الوقت!";
+        }
+    }, 1000);
+};
+
+submitBtn.onclick = () => {
+    let score = 0;
+
+    const fields = ["boy","girl","plant","object","country"];
+
+    fields.forEach(id => {
+        let val = document.getElementById(id).value.trim();
+        if (val.startsWith(currentLetter)) {
+            score++;
+        }
+    });
+
+    resultEl.textContent = "🎯 نتيجتك: " + score + " / 5";
+};
+
+document.getElementById("resetBtn").onclick = () => {
+    document.querySelectorAll("input").forEach(i => i.value = "");
+    resultEl.textContent = "";
+    timerEl.textContent = "";
+    letterEl.textContent = "-";
+    clearInterval(timerInterval);
+    submitBtn.disabled = true;
+};
+</script>
+
+</body>
+</html>
